@@ -220,17 +220,17 @@ function hallTank(ctx, s, t) {
   // a flat rock at the tank floor's right end, high enough to be seen
   if (s.fedFish && !s.gotKey) {
     ctx.fillStyle = '#5d5644';
-    ctx.beginPath(); ctx.ellipse(790, 466, 36, 11, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(745, 468, 36, 11, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = 'rgba(255,240,200,0.18)';
-    ctx.beginPath(); ctx.ellipse(790, 461, 29, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(745, 463, 29, 6, 0, 0, Math.PI * 2); ctx.fill();
     const tw = 0.6 + 0.4 * Math.sin(t * 4);
-    ctx.save(); ctx.translate(790, 448); ctx.rotate(0.6);
+    ctx.save(); ctx.translate(745, 450); ctx.rotate(0.6);
     ctx.strokeStyle = `rgba(255,217,112,${tw})`; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(-8, -4, 7, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(-3, 1); ctx.lineTo(13, 13); ctx.stroke();
     ctx.restore();
     ctx.fillStyle = `rgba(255,240,180,${0.35 * tw})`;
-    ctx.beginPath(); ctx.arc(790, 444, 16 + 3 * Math.sin(t * 4), 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(745, 446, 16 + 3 * Math.sin(t * 4), 0, Math.PI * 2); ctx.fill();
   }
   drawCaptain(ctx, 650, 330, t, 1.05);
   // with the hall dimmed, a soft pool of tank light still gathers on him,
@@ -270,6 +270,15 @@ function hallRoom(ctx, s, t) {
     for (let px = wx + 26; px < wx + ww - 30; px += 68) ctx.strokeRect(px, 108, 52, 296);
     ctx.fillStyle = 'rgba(255,225,160,0.028)';
     ctx.beginPath(); ctx.ellipse(wx + ww / 2, 126, ww * 0.40, 62, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  // a brass handrail and a skirting board run along both side walls,
+  // with the faint vertical streaks of old water on the plaster
+  ctx.strokeStyle = 'rgba(217,180,92,0.35)'; ctx.lineWidth = 3;
+  for (const [wx, ww] of [[0, 300], [1010, 270]]) {
+    ctx.beginPath(); ctx.moveTo(wx + 8, 306); ctx.lineTo(wx + ww - 8, 306); ctx.stroke();
+    ctx.fillStyle = 'rgba(4,14,24,0.5)'; ctx.fillRect(wx, 496, ww, 10);
+    ctx.fillStyle = 'rgba(190,220,245,0.05)';
+    for (let sx = wx + 18; sx < wx + ww - 12; sx += 44) ctx.fillRect(sx, 96, 3, 210 + (sx % 3) * 40);
   }
   // the hall's furniture of light: two hanging lamps and a brass plaque
   for (const lx of [150, 1130]) {
@@ -432,6 +441,17 @@ function corridorRoom(ctx, s, t, beam) {
   jelly(ctx, 140, 152, 11, 'rgba(190,150,255,0.9)', t, 5);
   ctx.fillStyle = 'rgba(255,233,173,0.75)'; ctx.font = '10px Georgia'; ctx.textAlign = 'center';
   ctx.fillText('MOON JELLIES', 114, 188);
+  // a small round clock on the left wall, and the pipe that feeds the
+  // tanks running down its edge, jointed as it goes
+  ctx.fillStyle = '#0d2c42'; ctx.strokeStyle = '#d9b45c'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(240, 138, 21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#ffe9ad'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(240, 138); ctx.lineTo(240, 126); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(240, 138); ctx.lineTo(249, 142); ctx.stroke();
+  ctx.strokeStyle = 'rgba(140,175,200,0.5)'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(284, 0); ctx.lineTo(284, 620); ctx.stroke();
+  ctx.fillStyle = 'rgba(217,180,92,0.55)';
+  for (const jy of [150, 330, 500]) ctx.fillRect(279, jy, 10, 7);
   // a row of tall jelly tanks
   for (const [x, w] of [[300, 190], [540, 210], [800, 190]]) {
     const g = ctx.createLinearGradient(0, 90, 0, 520);
@@ -512,6 +532,17 @@ function corridorRoom(ctx, s, t, beam) {
     g.addColorStop(1, 'rgba(255,243,176,0)');
     ctx.fillStyle = g;
     ctx.beginPath(); ctx.arc(beam.x, beam.y, 190, 0, Math.PI * 2); ctx.fill();
+    // and the beam itself as a cone of light, leaving her hand and
+    // widening toward the drain grate where little Tilly hides
+    if (beam.hx !== undefined) {
+      const cone = ctx.createLinearGradient(beam.hx, beam.hy, 1010, 472);
+      cone.addColorStop(0, 'rgba(255,243,176,0.20)');
+      cone.addColorStop(1, 'rgba(255,243,176,0.02)');
+      ctx.fillStyle = cone;
+      ctx.beginPath();
+      ctx.moveTo(beam.hx, beam.hy - 5); ctx.lineTo(1010, 428); ctx.lineTo(1086, 516); ctx.lineTo(beam.hx, beam.hy + 7);
+      ctx.closePath(); ctx.fill();
+    }
     ctx.restore();
   }
 }

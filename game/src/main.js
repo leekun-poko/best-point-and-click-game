@@ -270,7 +270,7 @@ function frame(ts) {
     }
   }
   const beam = story.scene === 'corridor'
-    ? (frozen ? { x: 962, y: 438 } : { x: mouse.x, y: mouse.y })
+    ? (frozen ? { x: 962, y: 438, hx: keeper.x + 100, hy: 486 } : { x: mouse.x, y: mouse.y, hx: keeper.x + keeper.facing * 100, hy: 486 })
     : null;
   drawScene(ctx, story.scene, story, t, beam);
   const inCorridor = story.scene === 'corridor';
@@ -281,6 +281,14 @@ function frame(ts) {
   ctx.beginPath(); ctx.ellipse(keeper.x, FLOOR_Y + 24, 52, 10, 0, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
   drawKeeper(ctx, keeper.x, FLOOR_Y + 22, t, { facing: keeper.facing, walking: keeper.walking && !dlgCurrent, beam: inCorridor, scale: 1.65, warm: story.scene === 'shore' });
+  // in the dimmed hall she stands in the same kind dark as everything
+  // else — a soft wash of shadow over her, not the daylight keeper
+  if (story.scene === 'hall' && story.lightsDimmed) {
+    const kg = ctx.createRadialGradient(keeper.x, FLOOR_Y - 120, 30, keeper.x, FLOOR_Y - 120, 210);
+    kg.addColorStop(0, 'rgba(5,17,30,0.34)'); kg.addColorStop(1, 'rgba(5,17,30,0)');
+    ctx.fillStyle = kg;
+    ctx.fillRect(keeper.x - 130, FLOOR_Y - 330, 260, 360);
+  }
   if (story.released && !dlgCurrent && !frozen) drawEndCard(t);
   if (toastTimer > 0) { toastTimer -= dt; if (toastTimer <= 0) toastEl.style.display = 'none'; }
   requestAnimationFrame(frame);

@@ -13,7 +13,7 @@ export const SCENES = {
         box: [856, 330, 120, 92], stand: [905, 566], label: [845, 262],
         doneWhen: (s) => s.fedFish, labelDone: 'Fed the fish ✓' },
       { id: 'tankFloor', verb: 'Reach for', name: 'the glint on the tank floor',
-        box: [728, 434, 120, 44], stand: [790, 566], label: [715, 408],
+        box: [685, 438, 120, 44], stand: [745, 566], label: [612, 424],
         when: (s) => s.fedFish && !s.gotKey },
       { id: 'lightPanel', verb: 'Dim', name: 'the hall lights, at the panel',
         box: [66, 300, 74, 120], stand: [140, 566], label: [150, 258],

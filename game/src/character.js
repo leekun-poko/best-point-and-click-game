@@ -197,24 +197,31 @@ export function drawCaptain(ctx, x, y, t, scale = 1) {
   // none of them the same shape twice over
   const domeY = (sx) => -80 + 46 * Math.pow(Math.abs(sx) / 128, 2);
   ctx.lineWidth = 2.4; ctx.strokeStyle = 'rgba(22,44,24,0.7)';
-  const plate = (cx, cy, w, h, rot) => {
+  const plate = (cx, cy, w, h, rot, tone) => {
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
-    ctx.fillStyle = 'rgba(12,42,18,0.16)';
+    ctx.fillStyle = `rgba(12,42,18,${tone})`;
     ctx.beginPath(); ctx.ellipse(0, 0, w, h, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,240,0.13)';
     ctx.beginPath(); ctx.ellipse(-w * 0.22, -h * 0.32, w * 0.5, h * 0.32, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   };
-  for (let i = 0; i < 5; i++) { const sx = -84 + i * 42; plate(sx, domeY(sx) + 15, 21, 13, sx * 0.0035); }
-  for (let i = 0; i < 5; i++) { const sx = -88 + i * 44; plate(sx, domeY(sx) + 44, 23, 13, sx * 0.003); }
-  // the belly line under the rim
+  // every plate its own size and depth of shade, the middle of the
+  // dome lightest, the edges sinking away — a shell, not a pattern
+  const tonesV = [0.24, 0.15, 0.10, 0.16, 0.25];
+  const tonesC = [0.28, 0.19, 0.14, 0.20, 0.29];
+  for (let i = 0; i < 5; i++) { const sx = -84 + i * 42; plate(sx, domeY(sx) + 15, 19 + (i % 3) * 2.5, 12 + ((i + 1) % 3), sx * 0.0035, tonesV[i]); }
+  for (let i = 0; i < 5; i++) { const sx = -88 + i * 44; plate(sx, domeY(sx) + 44, 21 + ((i + 2) % 3) * 2.5, 12 + (i % 2), sx * 0.003, tonesC[i]); }
+  // the belly line under the rim, and a band of shadow beneath the
+  // shell where it turns away from the light
   ctx.strokeStyle = 'rgba(22,44,24,0.5)'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(-132, 24); ctx.quadraticCurveTo(0, 46, 132, 24); ctx.stroke();
-  // light and shade across the dome, clipped to the shell's own shape
   ctx.save(); domePath(8); ctx.clip();
+  const under = ctx.createLinearGradient(0, 2, 0, 44);
+  under.addColorStop(0, 'rgba(4,26,10,0)'); under.addColorStop(1, 'rgba(4,26,10,0.42)');
+  ctx.fillStyle = under; ctx.fillRect(-142, 0, 284, 48);
   const dome = ctx.createLinearGradient(-50, -88, 30, 44);
-  dome.addColorStop(0, 'rgba(255,255,230,0.18)'); dome.addColorStop(0.45, 'rgba(255,255,230,0)');
-  dome.addColorStop(1, 'rgba(4,26,10,0.32)');
+  dome.addColorStop(0, 'rgba(255,255,230,0.22)'); dome.addColorStop(0.45, 'rgba(255,255,230,0)');
+  dome.addColorStop(1, 'rgba(4,26,10,0.30)');
   ctx.fillStyle = dome; ctx.fillRect(-150, -95, 300, 150);
   ctx.restore();
   // barnacles riding the dome
