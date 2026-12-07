@@ -132,8 +132,21 @@ function floorAndGlass(ctx, dim) {
   const g = ctx.createLinearGradient(0, FLOOR_Y - 30, 0, H);
   g.addColorStop(0, '#12334d'); g.addColorStop(1, '#050f1a');
   ctx.fillStyle = g; ctx.fillRect(0, FLOOR_Y - 30, W, H - FLOOR_Y + 30);
-  ctx.strokeStyle = 'rgba(160,210,240,0.13)'; ctx.lineWidth = 2;
-  for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.moveTo(i * 200 - 60, 716); ctx.lineTo(i * 200 + 90, FLOOR_Y - 24); ctx.stroke(); }
+  // stone slabs in perspective, each joint at its own spacing and
+  // weight, with worn patches between — not one pattern repeated
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 7; i++) {
+    ctx.strokeStyle = `rgba(160,210,240,${0.07 + (i % 3) * 0.035})`;
+    ctx.beginPath(); ctx.moveTo(i * 190 - 80 + (i % 2) * 26, 716); ctx.lineTo(i * 190 + 60 + (i % 3) * 14, FLOOR_Y - 24); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(160,210,240,0.08)';
+  for (const fy of [FLOOR_Y + 26, FLOOR_Y + 62, FLOOR_Y + 98]) {
+    ctx.beginPath(); ctx.moveTo(0, fy); ctx.lineTo(W, fy - 6); ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(190,225,250,0.045)';
+  for (const [ex, ey, er] of [[240, 640, 130], [880, 664, 170], [560, 690, 110]]) {
+    ctx.beginPath(); ctx.ellipse(ex, ey, er, er * 0.24, 0, 0, Math.PI * 2); ctx.fill();
+  }
   ctx.fillStyle = 'rgba(150,210,250,0.06)';
   ctx.beginPath(); ctx.ellipse(640, FLOOR_Y + 44, 470, 42, 0, 0, Math.PI * 2); ctx.fill();
   if (dim) {
@@ -245,9 +258,19 @@ function hallTank(ctx, s, t) {
 
 function hallRoom(ctx, s, t) {
   waterBody(ctx, '#0a2f47', '#041525');
-  // wall panels and a high window of night
+  // wall panels and a high window of night — the side walls carry a
+  // gradient and tall panel mouldings, so they are built wall, not
+  // flat colour: lighter where the lamps fall, darker at the floor
   ctx.fillStyle = '#0d3249'; ctx.fillRect(0, 0, W, 84);
-  ctx.fillStyle = '#123e59'; ctx.fillRect(0, 84, 300, 444); ctx.fillRect(1010, 84, 270, 444);
+  for (const [wx, ww] of [[0, 300], [1010, 270]]) {
+    const wg = ctx.createLinearGradient(0, 84, 0, 528);
+    wg.addColorStop(0, '#16405e'); wg.addColorStop(0.55, '#113650'); wg.addColorStop(1, '#0a2438');
+    ctx.fillStyle = wg; ctx.fillRect(wx, 84, ww, 444);
+    ctx.strokeStyle = 'rgba(190,220,245,0.10)'; ctx.lineWidth = 2;
+    for (let px = wx + 26; px < wx + ww - 30; px += 68) ctx.strokeRect(px, 108, 52, 296);
+    ctx.fillStyle = 'rgba(255,225,160,0.028)';
+    ctx.beginPath(); ctx.ellipse(wx + ww / 2, 126, ww * 0.40, 62, 0, 0, Math.PI * 2); ctx.fill();
+  }
   // the hall's furniture of light: two hanging lamps and a brass plaque
   for (const lx of [150, 1130]) {
     ctx.strokeStyle = '#0b2237'; ctx.lineWidth = 4;
@@ -396,6 +419,19 @@ function jelly(ctx, x, y, r, colour, t, ph) {
 
 function corridorRoom(ctx, s, t, beam) {
   waterBody(ctx, '#113d61', '#071a2e');
+  // the left wall is built, not blank: a falling gradient, panel
+  // mouldings, and one framed print of moon jellies by the door
+  const cg2 = ctx.createLinearGradient(0, 0, 0, 620);
+  cg2.addColorStop(0, 'rgba(38,84,120,0.55)'); cg2.addColorStop(1, 'rgba(6,18,32,0.25)');
+  ctx.fillStyle = cg2; ctx.fillRect(0, 0, 298, 620);
+  ctx.strokeStyle = 'rgba(190,220,245,0.09)'; ctx.lineWidth = 2;
+  ctx.strokeRect(28, 286, 246, 210);
+  ctx.fillStyle = '#0d2c42'; ctx.strokeStyle = '#d9b45c'; ctx.lineWidth = 2;
+  ctx.fillRect(40, 92, 148, 104); ctx.strokeRect(40, 92, 148, 104);
+  jelly(ctx, 92, 136, 16, 'rgba(255,150,200,0.9)', t, 2);
+  jelly(ctx, 140, 152, 11, 'rgba(190,150,255,0.9)', t, 5);
+  ctx.fillStyle = 'rgba(255,233,173,0.75)'; ctx.font = '10px Georgia'; ctx.textAlign = 'center';
+  ctx.fillText('MOON JELLIES', 114, 188);
   // a row of tall jelly tanks
   for (const [x, w] of [[300, 190], [540, 210], [800, 190]]) {
     const g = ctx.createLinearGradient(0, 90, 0, 520);
@@ -501,6 +537,17 @@ function shoreRoom(ctx, s, t) {
   const sd = ctx.createRadialGradient(632, sunY - 8, 4, 640, sunY, 32);
   sd.addColorStop(0, '#fff6d8'); sd.addColorStop(0.7, '#ffedb8'); sd.addColorStop(1, '#ffc98a');
   ctx.fillStyle = sd; ctx.beginPath(); ctx.arc(640, sunY, 30, 0, Math.PI * 2); ctx.fill();
+  // faint rays breathing out of the disc, and a bright rim on its
+  // lower edge where it meets the sea
+  ctx.strokeStyle = 'rgba(255,220,150,0.16)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + 0.4;
+    const r0 = 36, r1 = 52 + 10 * Math.sin(t * 0.7 + i * 1.7);
+    ctx.beginPath(); ctx.moveTo(640 + Math.cos(a) * r0, sunY + Math.sin(a) * r0);
+    ctx.lineTo(640 + Math.cos(a) * r1, sunY + Math.sin(a) * r1); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(255,246,216,0.5)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(640, sunY, 29, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
   // dawn clouds: soft horizontal bands catching the light
   for (const [cy, cw, ca] of [[64, 420, 0.16], [118, 300, 0.13], [168, 520, 0.10], [36, 240, 0.12]]) {
     const cg = ctx.createRadialGradient(640, cy, 10, 640, cy, cw);
@@ -523,6 +570,10 @@ function shoreRoom(ctx, s, t) {
   for (const [bx, by, bs] of [[300, 120, 9], [352, 96, 7], [948, 140, 8]]) {
     ctx.beginPath(); ctx.moveTo(bx - bs, by); ctx.quadraticCurveTo(bx - bs * 0.4, by - bs * 0.7, bx, by); ctx.quadraticCurveTo(bx + bs * 0.4, by - bs * 0.7, bx + bs, by); ctx.stroke();
   }
+  // a farther ridge behind the headlands, thinned by the dawn air,
+  // so the shore has distance in it
+  ctx.fillStyle = 'rgba(122,110,150,0.35)';
+  ctx.beginPath(); ctx.moveTo(0, 408); ctx.lineTo(0, 356); ctx.quadraticCurveTo(320, 322, 700, 360); ctx.quadraticCurveTo(1020, 388, 1280, 352); ctx.lineTo(1280, 408); ctx.closePath(); ctx.fill();
   // headlands left and right, low and dark, grass along their tops
   const hg = ctx.createLinearGradient(0, 316, 0, 408);
   hg.addColorStop(0, 'rgba(52,74,104,0.9)'); hg.addColorStop(1, 'rgba(24,40,66,0.9)');
@@ -566,6 +617,16 @@ function shoreRoom(ctx, s, t) {
   ctx.fillStyle = pg;
   ctx.beginPath(); ctx.ellipse(620, 484, 420, 72, 0, 0, Math.PI * 2); ctx.fill();
   caustics(ctx, t, [260, 436, 700, 84], sparkles.slice(120, 200), '255,230,180');
+  // long light streaks drifting slowly across the pool, and a deep
+  // patch in its middle, so the water moves and has depth
+  ctx.fillStyle = 'rgba(10,40,66,0.20)';
+  ctx.beginPath(); ctx.ellipse(660, 496, 190, 34, 0, 0, Math.PI * 2); ctx.fill();
+  for (let i = 0; i < 6; i++) {
+    const sx = 330 + ((i * 173 + t * 11 * (1 + i * 0.22)) % 620);
+    const sy = 452 + (i % 3) * 22 + Math.sin(t * 0.8 + i * 2.1) * 3;
+    ctx.fillStyle = `rgba(255,244,205,${0.05 + (i % 3) * 0.02})`;
+    ctx.beginPath(); ctx.ellipse(sx, sy, 44 + (i % 3) * 16, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+  }
   // slow ripple rings breathing on the pool's surface
   ctx.strokeStyle = 'rgba(230,250,255,0.30)'; ctx.lineWidth = 1.6;
   for (const [rx, ry, rp] of [[470, 478, 0], [700, 496, 2.1], [590, 462, 4.2]]) {

@@ -18,12 +18,24 @@ export function drawKeeper(ctx, x, y, t, opts = {}) {
   // a soft shadow pooled under her boots, so she stands in the room
   ctx.fillStyle = 'rgba(0,0,0,0.28)';
   ctx.beginPath(); ctx.ellipse(0, 2, 30, 6, 0, 0, Math.PI * 2); ctx.fill();
-  // boots and legs
-  ctx.strokeStyle = '#22455e'; ctx.lineWidth = 11; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(-6, -64); ctx.lineTo(-6 + legSwing, -4); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(7, -64); ctx.lineTo(7 - legSwing, -4); ctx.stroke();
-  ctx.fillStyle = '#152c3d';
-  ctx.fillRect(-13 + legSwing, -9, 15, 7); ctx.fillRect(1 - legSwing, -9, 15, 7);
+  // boots and legs — trousers as tapered cloth, not sticks: a crease
+  // down each leg, a cuff at the ankle, and a boot with a toe
+  const leg = (hipX, swing) => {
+    const ax = hipX * 0.55 + swing;
+    ctx.fillStyle = '#22455e';
+    ctx.beginPath();
+    ctx.moveTo(hipX - 7, -64); ctx.lineTo(hipX + 6, -64);
+    ctx.lineTo(ax + 5, -12); ctx.lineTo(ax - 5, -12);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(8,24,36,0.45)'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(hipX, -60); ctx.lineTo(ax, -16); ctx.stroke();
+    ctx.fillStyle = 'rgba(140,180,200,0.20)'; ctx.fillRect(ax - 5, -15, 10, 3.4); // cuff
+    ctx.fillStyle = '#152c3d';
+    ctx.beginPath();
+    ctx.moveTo(ax - 6, -9); ctx.lineTo(ax + 5, -9); ctx.lineTo(ax + 9, -2.5); ctx.lineTo(ax + 9, 0);
+    ctx.lineTo(ax - 6, 0); ctx.closePath(); ctx.fill(); // boot with a toe
+  };
+  leg(-6, legSwing); leg(7, -legSwing);
   // dress — a deep teal keeper's uniform with a shaded side; at dawn the
   // cloth takes the warm light of the sky on it
   const dress = ctx.createLinearGradient(-26, -150, 30, -60);
@@ -36,6 +48,9 @@ export function drawKeeper(ctx, x, y, t, opts = {}) {
   ctx.strokeStyle = 'rgba(10,40,50,0.5)'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(-4, -146); ctx.quadraticCurveTo(-6, -100, -8, -60); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(10, -146); ctx.quadraticCurveTo(14, -100, 17, -60); ctx.stroke();
+  ctx.strokeStyle = 'rgba(10,40,50,0.34)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(2, -120); ctx.quadraticCurveTo(0, -92, -2, -62); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-11, -128); ctx.quadraticCurveTo(-13, -96, -15, -64); ctx.stroke();
   ctx.fillStyle = 'rgba(6,30,40,0.3)';
   ctx.beginPath(); ctx.moveTo(15, -148); ctx.lineTo(24, -58); ctx.lineTo(8, -58); ctx.lineTo(9, -148); ctx.closePath(); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,0.10)';
@@ -60,14 +75,30 @@ export function drawKeeper(ctx, x, y, t, opts = {}) {
   ctx.strokeRect(9, -112, 10, 9); // pocket
   ctx.strokeStyle = '#d9b45c'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(15, -112); ctx.lineTo(17, -118); ctx.stroke(); // pencil tip
-  // arm — front arm swings a little as she walks; the torch arm reaches out
-  ctx.strokeStyle = '#2e7d86'; ctx.lineWidth = 10;
-  ctx.beginPath(); ctx.moveTo(12, -140); ctx.lineTo(24, -102 + (walking ? Math.sin(phase) * 5 : 0)); ctx.stroke();
-  ctx.strokeStyle = '#e9b48c'; ctx.lineWidth = 8;
-  ctx.beginPath(); ctx.moveTo(24, -102 + (walking ? Math.sin(phase) * 5 : 0)); ctx.lineTo(27, -94 + (walking ? Math.sin(phase) * 5 : 0)); ctx.stroke();
+  // arms — the far arm hangs at her other side; the front arm bends at
+  // the elbow, forearm reaching forward with the torch in her hand
+  const swing = walking ? Math.sin(phase) * 4 : 0;
+  ctx.fillStyle = '#256670';
+  ctx.beginPath();
+  ctx.moveTo(-13, -140); ctx.lineTo(-6, -138); ctx.lineTo(-9 - swing * 0.4, -102); ctx.lineTo(-17 - swing * 0.4, -104);
+  ctx.closePath(); ctx.fill(); // far sleeve
+  ctx.fillStyle = '#e9b48c';
+  ctx.beginPath(); ctx.arc(-13 - swing * 0.4, -99, 4.4, 0, Math.PI * 2); ctx.fill(); // far hand
+  const coat = opts.warm ? '#3d9489' : '#2e7d86';
+  ctx.fillStyle = coat;
+  ctx.beginPath(); // upper arm: shoulder to elbow, tapered cloth
+  ctx.moveTo(9, -143); ctx.lineTo(19, -140); ctx.lineTo(27, -106 + swing); ctx.lineTo(16, -103 + swing);
+  ctx.closePath(); ctx.fill();
+  ctx.beginPath(); // forearm: elbow forward to the wrist, slimmer
+  ctx.moveTo(17, -105 + swing); ctx.lineTo(27, -107 + swing); ctx.lineTo(38, -90 + swing); ctx.lineTo(29, -84 + swing);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#f2ecd9'; ctx.save(); // cuff at the wrist
+  ctx.translate(33.5, -91 + swing); ctx.rotate(0.95); ctx.fillRect(-3.4, -5.5, 6.8, 11); ctx.restore();
+  ctx.fillStyle = '#e9b48c';
+  ctx.beginPath(); ctx.arc(38, -87 + swing, 5, 0, Math.PI * 2); ctx.fill(); // hand
   // the torch is always in her front hand, so it reads as her tool in
   // every light — lit in the corridor, dark but solid elsewhere
-  ctx.save(); ctx.translate(27, -94); ctx.rotate(0.12);
+  ctx.save(); ctx.translate(38, -87 + swing); ctx.rotate(0.5);
   ctx.fillStyle = '#3d5a73'; ctx.fillRect(0, -5, 18, 10);
   ctx.fillStyle = '#8aa5b8'; ctx.fillRect(2, -5, 3, 10);
   ctx.fillStyle = '#d9b45c'; ctx.fillRect(16, -7, 7, 14);
@@ -93,11 +124,15 @@ export function drawKeeper(ctx, x, y, t, opts = {}) {
   ctx.beginPath(); ctx.arc(-13, -182, 8, 0, Math.PI * 2); ctx.fill(); // bun
   ctx.strokeStyle = 'rgba(240,220,190,0.5)'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.arc(-1, -170, 14.5, Math.PI * 1.15, Math.PI * 1.55); ctx.stroke(); // hair sheen
-  // hair strands, combed back from the face
+  // hair strands, combed back from the face, and two loose strands
+  // flowing down past her ear, so the hair moves like hair
   ctx.strokeStyle = 'rgba(12,9,7,0.72)'; ctx.lineWidth = 1.3;
   for (const [hx, hy, ha] of [[-8, -176, 1.2], [-2, -179, 1.35], [4, -178, 1.5]]) {
     ctx.beginPath(); ctx.arc(hx, hy, 9, Math.PI * ha, Math.PI * (ha + 0.42)); ctx.stroke();
   }
+  ctx.strokeStyle = '#241a12'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-13, -172); ctx.quadraticCurveTo(-17, -158, -14, -146); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-10, -174); ctx.quadraticCurveTo(-13, -160, -11, -150); ctx.stroke();
   ctx.fillStyle = '#d9b45c'; ctx.fillRect(-16, -176, 7, 3); // hairpin
   // ear, brow, eye with its lash, a small nose, and the mouth
   ctx.fillStyle = '#eab98d';
@@ -116,95 +151,110 @@ export function drawKeeper(ctx, x, y, t, opts = {}) {
 }
 
 // Captain, seen through the glass of the great tank: a vast old SEA
-// turtle, drawn so the shape reads at a glance — long paddle front
-// flippers (the sea turtle's signature), a rimmed carapace with its rows
-// of scutes, small rear flippers, and a spotted head on a short neck.
+// turtle in pure side view — a domed carapace in profile whose
+// scutes follow its curve, a spotted head on a short neck at shell
+// height, and long paddle flippers, the sea turtle's signature.
 export function drawCaptain(ctx, x, y, t, scale = 1) {
   ctx.save();
   ctx.translate(x, y + Math.sin(t * 0.5) * 5);
   ctx.scale(scale, scale);
-  const flap = Math.sin(t * 0.9) * 6;
+  const flap = Math.sin(t * 0.9) * 0.05;
   const skin = '#4d8a5f', skinDark = '#3a6e4a';
-  // far front flipper — a long paddle reaching out behind the shell
-  ctx.save(); ctx.translate(-104, -18); ctx.rotate(0.85 + flap * 0.004);
-  const ff = ctx.createLinearGradient(0, 0, -95, 0);
+  // — one creature, one viewpoint: the side, head to the right —
+  // far front flipper, angling up behind the shell's shoulder
+  ctx.save(); ctx.translate(-88, -10); ctx.rotate(0.35 + flap);
+  const ff = ctx.createLinearGradient(0, 0, -80, 0);
   ff.addColorStop(0, skinDark); ff.addColorStop(1, '#2e5a3c');
   ctx.fillStyle = ff;
-  ctx.beginPath(); ctx.moveTo(0, -13); ctx.quadraticCurveTo(-70, -17, -98, -2); ctx.quadraticCurveTo(-70, 13, 0, 12); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(0, -11); ctx.quadraticCurveTo(-52, -15, -80, -3); ctx.quadraticCurveTo(-50, 10, 0, 9); ctx.closePath(); ctx.fill();
   ctx.restore();
-  // rear flippers — small and triangular, at the shell's back corners
+  // rear flipper — small, at the shell's back corner, pointing back
+  ctx.save(); ctx.translate(-126, 20); ctx.rotate(0.5);
   ctx.fillStyle = skinDark;
-  ctx.beginPath(); ctx.ellipse(-98, 66, 27, 10, 0.55, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(96, 68, 27, 10, -0.55, 0, Math.PI * 2); ctx.fill();
-  // near front flipper — the long paddle, in front of the shell, spotted
-  ctx.save(); ctx.translate(104, 6); ctx.rotate(-0.62 - flap * 0.004);
-  const nf = ctx.createLinearGradient(0, 0, 105, 0);
-  nf.addColorStop(0, skin); nf.addColorStop(1, '#356b47');
-  ctx.fillStyle = nf;
-  ctx.beginPath(); ctx.moveTo(0, -14); ctx.quadraticCurveTo(72, -18, 104, -3); ctx.quadraticCurveTo(74, 15, 0, 13); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = 'rgba(235,245,220,0.4)';
-  for (const [sx, sy, sr] of [[30, -4, 3.4], [52, 3, 2.8], [70, -5, 2.4], [44, -9, 2.2], [84, 1, 2]]) {
-    ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
-  }
+  ctx.beginPath(); ctx.moveTo(0, -8); ctx.quadraticCurveTo(-28, -7, -40, 2); ctx.quadraticCurveTo(-26, 10, 0, 8); ctx.closePath(); ctx.fill();
   ctx.restore();
-  // the carapace: a dark rim first, then the domed shell inside it
-  ctx.fillStyle = '#24402a';
-  ctx.beginPath(); ctx.ellipse(0, 0, 142, 90, 0, 0, Math.PI * 2); ctx.fill();
-  const shell = ctx.createRadialGradient(-24, -34, 24, 0, 0, 148);
-  shell.addColorStop(0, '#84b371'); shell.addColorStop(0.7, '#4c7a4b'); shell.addColorStop(1, '#33582f');
-  ctx.fillStyle = shell;
-  ctx.beginPath(); ctx.ellipse(0, -3, 132, 82, 0, 0, Math.PI * 2); ctx.fill();
-  // the scutes, in their true sea-turtle layout: a row of five vertebrals
-  // down the middle, costals fanning out on both sides, each shaded
-  ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(22,44,24,0.72)';
-  const scute = (px, py, w, h, rot) => {
-    ctx.save(); ctx.translate(px, py); ctx.rotate(rot);
-    ctx.fillStyle = 'rgba(12,42,18,0.17)';
+  // a short tail tip behind the shell
+  ctx.fillStyle = skinDark;
+  ctx.beginPath(); ctx.moveTo(-136, 16); ctx.lineTo(-152, 27); ctx.lineTo(-134, 32); ctx.closePath(); ctx.fill();
+  // the carapace in profile: a dome path — dark rim first, then the
+  // shell itself inside it, lit from above-left
+  const domePath = (inset) => {
+    const w = 142 - inset, top = -88 + inset * 0.9, bot = 36 - inset * 0.4;
+    ctx.beginPath();
+    ctx.moveTo(-w, 26);
+    ctx.bezierCurveTo(-w, -30, -60, top, 0, top);
+    ctx.bezierCurveTo(60, top, w, -30, w, 26);
+    ctx.quadraticCurveTo(70, bot + 8, 0, bot);
+    ctx.quadraticCurveTo(-70, bot + 8, -w, 26);
+    ctx.closePath();
+  };
+  ctx.fillStyle = '#24402a'; domePath(0); ctx.fill();
+  const shellG = ctx.createRadialGradient(-30, -70, 30, 0, -10, 170);
+  shellG.addColorStop(0, '#8ab877'); shellG.addColorStop(0.65, '#4c7a4b'); shellG.addColorStop(1, '#33582f');
+  ctx.fillStyle = shellG; domePath(8); ctx.fill();
+  // scutes that follow the dome's curve: a vertebral row along the
+  // spine and a costal row beneath it, each plate shaded on its own,
+  // none of them the same shape twice over
+  const domeY = (sx) => -80 + 46 * Math.pow(Math.abs(sx) / 128, 2);
+  ctx.lineWidth = 2.4; ctx.strokeStyle = 'rgba(22,44,24,0.7)';
+  const plate = (cx, cy, w, h, rot) => {
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
+    ctx.fillStyle = 'rgba(12,42,18,0.16)';
     ctx.beginPath(); ctx.ellipse(0, 0, w, h, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,240,0.14)';
-    ctx.beginPath(); ctx.ellipse(-w * 0.24, -h * 0.3, w * 0.48, h * 0.34, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,240,0.13)';
+    ctx.beginPath(); ctx.ellipse(-w * 0.22, -h * 0.32, w * 0.5, h * 0.32, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   };
-  for (let i = 0; i < 5; i++) scute(-72 + i * 36, -4 + Math.sin(i * 1.2) * 3, 17, 21, 0.06);
-  for (const sx of [-1, 1]) {
-    scute(sx * 38, -44, 24, 14, sx * 0.35); scute(sx * 82, -36, 22, 14, sx * 0.55);
-    scute(sx * 42, 36, 25, 14, sx * -0.3); scute(sx * 86, 28, 22, 13, sx * -0.5);
-  }
-  // light and shade across the dome — lit from above-left, shadowed
-  // toward the belly line — so the shell reads round, not flat
-  ctx.save();
-  ctx.beginPath(); ctx.ellipse(0, -3, 132, 82, 0, 0, Math.PI * 2); ctx.clip();
-  const dome = ctx.createLinearGradient(-60, -85, 40, 85);
-  dome.addColorStop(0, 'rgba(255,255,230,0.17)'); dome.addColorStop(0.45, 'rgba(255,255,230,0)');
-  dome.addColorStop(1, 'rgba(4,26,10,0.30)');
-  ctx.fillStyle = dome; ctx.fillRect(-142, -95, 284, 190);
+  for (let i = 0; i < 5; i++) { const sx = -84 + i * 42; plate(sx, domeY(sx) + 15, 21, 13, sx * 0.0035); }
+  for (let i = 0; i < 5; i++) { const sx = -88 + i * 44; plate(sx, domeY(sx) + 44, 23, 13, sx * 0.003); }
+  // the belly line under the rim
+  ctx.strokeStyle = 'rgba(22,44,24,0.5)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(-132, 24); ctx.quadraticCurveTo(0, 46, 132, 24); ctx.stroke();
+  // light and shade across the dome, clipped to the shell's own shape
+  ctx.save(); domePath(8); ctx.clip();
+  const dome = ctx.createLinearGradient(-50, -88, 30, 44);
+  dome.addColorStop(0, 'rgba(255,255,230,0.18)'); dome.addColorStop(0.45, 'rgba(255,255,230,0)');
+  dome.addColorStop(1, 'rgba(4,26,10,0.32)');
+  ctx.fillStyle = dome; ctx.fillRect(-150, -95, 300, 150);
   ctx.restore();
-  // rim light along the shell's lower edge, and a barnacle or two
-  ctx.strokeStyle = 'rgba(190,235,200,0.35)'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.ellipse(0, 0, 140, 88, 0, Math.PI * 0.15, Math.PI * 0.75); ctx.stroke();
+  // barnacles riding the dome
   ctx.fillStyle = 'rgba(230,230,215,0.5)';
-  for (const [bx, by, br] of [[-96, -52, 5], [104, -38, 4], [-70, 52, 3.4]]) {
+  for (const [bx, by, br] of [[-58, -64, 5], [38, -70, 4], [90, -42, 3.4]]) {
     ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
   }
-  // neck and head — elongated, blunt-beaked, spotted like a real turtle's
-  ctx.fillStyle = skin;
-  ctx.beginPath(); ctx.moveTo(112, -20); ctx.quadraticCurveTo(138, -16, 146, -8); ctx.lineTo(144, 8); ctx.quadraticCurveTo(128, 14, 110, 10); ctx.closePath(); ctx.fill();
-  const head = ctx.createRadialGradient(140, -14, 4, 146, -6, 30);
+  // neck and head in the same profile, riding at shell height
+  const neck = ctx.createLinearGradient(112, -22, 152, 0);
+  neck.addColorStop(0, skin); neck.addColorStop(1, '#416f47');
+  ctx.fillStyle = neck;
+  ctx.beginPath(); ctx.moveTo(112, -25); ctx.quadraticCurveTo(138, -23, 147, -13); ctx.lineTo(145, 5); ctx.quadraticCurveTo(128, 11, 110, 3); ctx.closePath(); ctx.fill();
+  const head = ctx.createRadialGradient(150, -17, 4, 156, -10, 28);
   head.addColorStop(0, '#6aa56d'); head.addColorStop(1, '#487a4e');
   ctx.fillStyle = head;
-  ctx.beginPath(); ctx.ellipse(146, -6, 27, 18, 0.12, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(156, -10, 25, 16, 0.08, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = 'rgba(235,245,220,0.35)';
-  for (const [sx, sy, sr] of [[132, -14, 2.6], [150, -18, 2.2], [160, -8, 2.4], [138, -2, 2]]) {
+  for (const [sx, sy, sr] of [[142, -17, 2.6], [158, -19, 2.2], [167, -9, 2.4], [147, -2, 2]]) {
     ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
   }
-  // the beak: a short hooked line at the mouth, and one wise eye
+  // the hooked beak and one wise eye
   ctx.strokeStyle = 'rgba(20,38,22,0.75)'; ctx.lineWidth = 2.6;
-  ctx.beginPath(); ctx.moveTo(168, 0); ctx.quadraticCurveTo(160, 5, 150, 4); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(168, 0); ctx.lineTo(171, -3); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(178, -4); ctx.quadraticCurveTo(171, 2, 161, 1); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(178, -4); ctx.lineTo(181, -8); ctx.stroke();
   ctx.fillStyle = '#12240f';
-  ctx.beginPath(); ctx.arc(152, -11, 3.8, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(162, -14, 3.8, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,0.8)';
-  ctx.beginPath(); ctx.arc(153.4, -12.4, 1.3, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(163.4, -15.4, 1.3, 0, Math.PI * 2); ctx.fill();
+  // near front flipper — a long paddle hanging from the shoulder,
+  // reaching down and a little forward, spotted like a real turtle's
+  ctx.save(); ctx.translate(90, 22); ctx.rotate(-0.35 + flap);
+  const nf = ctx.createLinearGradient(0, 0, 0, 80);
+  nf.addColorStop(0, skin); nf.addColorStop(1, '#356b47');
+  ctx.fillStyle = nf;
+  ctx.beginPath(); ctx.moveTo(-12, 0); ctx.quadraticCurveTo(-14, 40, 0, 76); ctx.quadraticCurveTo(8, 84, 13, 72); ctx.quadraticCurveTo(17, 34, 12, 0); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(235,245,220,0.4)';
+  for (const [sx, sy, sr] of [[0, 20, 3.1], [3, 40, 2.6], [1, 58, 2.2], [6, 28, 1.9]]) {
+    ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
   ctx.restore();
 }
 
